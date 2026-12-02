@@ -15,7 +15,9 @@ select
     cast(jour as date) as jour,
     isodow(jour) as num_jour_semaine,
     case when isodow(jour) in (6, 7) then true else false end as est_weekend,
-    case when isodow(jour) in (6, 7) then 'weekend' else 'week' end as est_weekend_libelle,
+    case
+        when isodow(jour) in (6, 7) then 'weekend' else 'week'
+    end as est_weekend_libelle,
     case
         when isodow(jour) = 1
         then 'Lundi'
