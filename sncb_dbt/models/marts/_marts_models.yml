@@ -24,6 +24,8 @@ models:
       - name: latitude
         description: Latitude of the station (WGS 84).
 
+
+
   - name: fct_departures
     description: >
       Departure facts: one row per departure (departure station, vehicle, scheduled time), from its latest
@@ -58,6 +60,28 @@ models:
         description: Delay at the latest collection, in seconds (0 = on time).
       - name: canceled
         description: True if the departure was canceled.
+      - name: date_key
+        description: Date of the scheduled departure, in YYYYMMDD format.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name : tranche_retard
+        description: Tranche of the delay in minutes.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Supprimé','0','1-5', '6-15', '>15']
+      - name: delay_minutes
+        description: Delay in minutes.
+        data_tests:
+          - not_null
+  
+  
+  
   - name: train_type_punctuality
     description: >
       Punctuality per train type: one row per train_type (IC, S1, L...), built from fct_departures.
@@ -84,6 +108,9 @@ models:
         description: Number of canceled departures.
         data_tests:
           - not_null
+  
+  
+  
   - name: hour_punctuality
     description: >
       Punctuality per hour: one row per hour, built from fct_departures.
@@ -110,3 +137,14 @@ models:
         description: Number of canceled departures.
         data_tests:
           - not_null
+
+
+
+  - name: dim_date
+    description: Dimensional table for dates.
+    columns:
+      - name: date_key
+        description: Unique identifier for each date.
+        data_tests:
+          - not_null
+          - unique
