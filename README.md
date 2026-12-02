@@ -74,6 +74,21 @@ sncb_dbt/
 - The test is a **warning**, not an error: no departure can point to these stations, so blocking the whole pipeline
   for them would be a false alarm. We do not pad the ids with zeros either: iRail says ids must never be built by hand.
 
+## Power BI dashboard
+The marts are exported to Parquet (, , ) and loaded into Power BI as a star
+schema: one fact table, two dimensions. All the business columns (local hour, delay band, weekday) are built in dbt,
+so Power BI only holds the measures (DAX).
+
+**Overview**: departures, cancellations, average delay and on-time rate, by station and by hour.
+![Overview page](docs/powerbi-overview.png)
+
+**When?**: on-time rate by weekday and hour, weekdays vs weekend, delay bands, platform changes, and the top
+destinations (a second, inactive relationship to , used with ).
+![When page](docs/powerbi-when.png)
+
+> The data comes from a local collection run during working hours, so departures before 9 am are under-represented.
+> The cloud job (every 5 minutes, all day) will give complete hours.
+
 ## How to run
 
 ### Prerequisites
