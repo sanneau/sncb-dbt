@@ -20,14 +20,21 @@ select
     d.canceled,
     d.collected_at,
     d.collection_date_utc,
-    cast(strftime('%Y%m%d', d.scheduled_at at time zone 'Europe/Brussels') as int) as date_key,
+    cast(
+        strftime('%Y%m%d', d.scheduled_at at time zone 'Europe/Brussels') as int
+    ) as date_key,
     hour(d.scheduled_at at time zone 'Europe/Brussels') as local_hour,
     case
-        when d.canceled then 'Supprimé'
-        when d.delay_minutes < 0 then '0'
-        when d.delay_minutes = 0 then '0'
-        when d.delay_minutes <= 5 then '1-5'
-        when d.delay_minutes <= 15 then '6-15'
+        when d.canceled
+        then 'Supprimé'
+        when d.delay_minutes < 0
+        then '0'
+        when d.delay_minutes = 0
+        then '0'
+        when d.delay_minutes <= 5
+        then '1-5'
+        when d.delay_minutes <= 15
+        then '6-15'
         else '>15'
     end as tranche_retard
 from {{ ref('stg_departures') }} as d
