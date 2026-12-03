@@ -15,6 +15,13 @@ Why DuckDB: see [docs/decisions.md](docs/decisions.md).
 
 ## Project structure
 ```
+.
+├── .github/workflows/ci.yml        # CI: SQL format check + dbt parse, on every PR and after every merge on main
+├── ci/profiles.yml                 # dbt profile used by the CI (DuckDB, no secret)
+├── docs/                           # decisions.md (why DuckDB) + Power BI screenshots
+├── pyproject.toml / uv.lock        # Python dependencies (dbt-duckdb, sqlfmt), installed with uv
+└── sncb_dbt/                       # the dbt project (below)
+
 sncb_dbt/
 ├── dbt_project.yml                 # project settings, including the materialization of each folder
 ├── packages.yml                    # dbt packages used by the project (dbt_utils)
@@ -28,8 +35,11 @@ sncb_dbt/
 │   ├── marts/
 │   │   ├── _marts_models.yml       # descriptions and tests of the marts
 │   │   ├── dim_stations.sql        # table: one row per version of a station (SCD 2, built from the snapshot)
+│   │   ├── dim_date.sql            # table: one row per day, from the first to the last departure (Brussels time)
 │   │   ├── fct_departures.sql      # incremental table: one row per departure, linked to the station version of that time
-│   │   └── station_punctuality.sql # table: one row per station, with its current name and punctuality figures
+│   │   ├── station_punctuality.sql # table: one row per station, with its current name and punctuality figures
+│   │   ├── hour_punctuality.sql    # table: one row per local hour, with punctuality figures
+│   │   └── train_type_punctuality.sql  # table: one row per train type, with punctuality figures
 │   └── vault/
 │       ├── _vault_models.yml       # descriptions and tests of the Data Vault models
 │       ├── hub_station.sql         # table: one row per station (business key + hash key)
@@ -45,6 +55,13 @@ sncb_dbt/
 - **staging**: one model per source table, cleaned (renamed, typed), with no business logic. Materialized as views
   (except `stg_departures`, a table: the reason is in a comment in the model).
 - **marts**: final tables used by BI tools or analysts. Materialized as tables.
+  - A **star schema** for Power BI: `fct_departures` (one row per departure) with two dimensions, `dim_stations`
+    and `dim_date`. The fact carries the business columns (`date_key`, `local_hour`, `tranche_retard`), so Power BI
+    only holds the measures.
+  - `dim_date` is generated, not read from a source: `generate_series` gives one row per day between the first and
+    the last departure, so the table grows by itself when new days are collected. `date_key` is `YYYYMMDD`.
+  - **Aggregated marts** (`station_punctuality`, `hour_punctuality`, `train_type_punctuality`): ready-made figures
+    for analysts who query the database in SQL.
 - **vault**: a small Data Vault for the stations: a hub (one row per station, its business key) and a satellite
   (one row per version of its attributes, with a `hash_diff`). It reads the snapshot and keeps the full history,
   which is useful for audit. No mart reads it yet: the star schema reads the snapshot directly.
@@ -73,6 +90,8 @@ sncb_dbt/
   in either form.
 - The test is a **warning**, not an error: no departure can point to these stations, so blocking the whole pipeline
   for them would be a false alarm. We do not pad the ids with zeros either: iRail says ids must never be built by hand.
+- The star schema is tested too: `date_key` is unique in `dim_date`, every `date_key` of `fct_departures` exists in
+  `dim_date` (`relationships`), and `tranche_retard` only takes the expected values (`accepted_values`).
 
 ## Power BI dashboard
 The marts are exported to Parquet (, , ) and loaded into Power BI as a star
@@ -88,6 +107,15 @@ destinations (a second, inactive relationship to , used with ).
 
 > The data comes from a local collection run during working hours, so departures before 9 am are under-represented.
 > The cloud job (every 5 minutes, all day) will give complete hours.
+
+## CI
+On every pull request, and after every merge on `main`, GitHub Actions runs `.github/workflows/ci.yml`:
+1. `uv sync --locked`: installs the exact versions of `uv.lock` (fails if it no longer matches `pyproject.toml`);
+2. `sqlfmt --check .`: fails if a SQL file is not formatted;
+3. `dbt deps`, then `dbt parse`: checks every `ref()`, `source()`, YAML file and macro, without running a query.
+
+There is **no `dbt build`** in the CI: the runner only has the Git repository, not the silver data.
+Next step: a small sample dataset (seeds), to run the models and the tests in the CI too.
 
 ## How to run
 
@@ -126,13 +154,18 @@ sncb_dbt:
 ```
 No password: DuckDB is a single file (`sncb.duckdb`), created on the first run and ignored by Git.
 
-Optional, a second target to test changes without touching the real database:
+Two more targets, one database file each:
 ```yaml
-    test:
+    test:                     # to try a change without touching the other databases
       type: duckdb
       path: sncb_test.duckdb
       threads: 4
+    prod:                     # the database read by Power BI
+      type: duckdb
+      path: sncb_prod.duckdb
+      threads: 4
 ```
+The habit: build and test in `dev` first, then the same selection with `--target prod`.
 
 ### 4. Run
 Every command has the same shape: `uv run --env-file ../.env dbt <command>`, run from `sncb_dbt/`.
@@ -145,6 +178,8 @@ uv run --env-file ../.env dbt snapshot       # records the new versions of the s
 uv run --env-file ../.env dbt build          # runs models and tests in DAG order
 uv run --env-file ../.env dbt build --full-refresh   # rebuilds the incremental model from scratch
 uv run --env-file ../.env dbt build --target test    # same, on sncb_test.duckdb
+uv run --env-file ../.env dbt build --select dim_date+   # one model and everything that depends on it
+uv run --env-file ../.env dbt build --target prod --select dim_date+   # same, on the prod database
 uv run --env-file ../.env dbt show --select stg_departures   # previews 5 rows
 uv run --env-file ../.env dbt docs generate && uv run --env-file ../.env dbt docs serve   # documentation + lineage graph
 ```
@@ -154,3 +189,19 @@ uv run --env-file ../.env dbt docs generate && uv run --env-file ../.env dbt doc
 cd ..                     # back to the repository root
 uv run sqlfmt sncb_dbt/models sncb_dbt/macros sncb_dbt/analyses   # formats the SQL (lower-case keywords)
 ```
+
+### 6. Export the star schema for Power BI
+Power BI Desktop reads Parquet files. From the repository root, after a `--target prod` build:
+```bash
+uv run python -c "
+import duckdb
+c = duckdb.connect('sncb_dbt/sncb_prod.duckdb', read_only=True)
+out = '/mnt/c/Users/<you>/Documents/sncb-powerbi'
+c.execute(f\"COPY (SELECT * EXCLUDE (scheduled_at, collected_at), timezone('Europe/Brussels', scheduled_at) AS scheduled_at_local FROM fct_departures) TO '{out}/fct_departures.parquet' (FORMAT parquet)\")
+for t in ['dim_stations', 'dim_date']:
+    c.execute(f\"COPY {t} TO '{out}/{t}.parquet' (FORMAT parquet)\")
+"
+```
+Then **Refresh** in Power BI. `read_only=True`: the export can never change the database.
+The fact is exported with its departure time converted to Brussels time (`scheduled_at_local`): the stored
+timestamps are in UTC, and Power BI would show them as they are.
