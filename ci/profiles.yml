@@ -1,6 +1,6 @@
 # Profil dbt réservé à la CI (GitHub Actions). Le workflow le trouve grâce à DBT_PROFILES_DIR=../ci.
 # Le PROJET dit QUOI calculer (les modèles SQL) ; le PROFIL dit OÙ l'exécuter (quelle base, quels identifiants).
-# Le profil de ton PC reste dans ~/.dbt/profiles.yml, hors du dépôt (en entreprise, il contient un mot de passe).
+# Le profil local reste dans ~/.dbt/profiles.yml, hors du dépôt (en entreprise, il contient un mot de passe).
 # Celui-ci peut être commité : DuckDB = un simple fichier, aucun secret.
 
 sncb_dbt:            # le nom du PROFIL : doit être EXACTEMENT celui de dbt_project.yml (profile: 'sncb_dbt')
