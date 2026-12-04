@@ -1,5 +1,5 @@
 # CI de dbt : à chaque PR (et après chaque merge sur main), GitHub vérifie le projet dbt
-# SANS données : la VM n'a que le dépôt Git, pas les Parquet du silver (ils sont sur ton PC).
+# SANS données : la VM n'a que le dépôt Git, pas les Parquet du silver (ils restent sur le poste local).
 # On vérifie donc ce qui ne demande pas de données : le FORMAT du SQL (sqlfmt) et la COHÉRENCE du projet (dbt parse).
 # Pour la semaine 7 : un vrai `dbt build` sur un petit jeu de données d'exemple (des seeds).
 
@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest   # une VM Linux neuve, jetée à la fin
 
     # Variables d'environnement visibles par TOUTES les étapes du job.
-    # La VM part de zéro : ce qui est sur ton PC HORS de Git, la CI doit le recréer.
+    # La VM part de zéro : ce qui existe en local HORS de Git, la CI doit le recréer.
     env:
       # Où dbt cherche profiles.yml (la connexion). Par défaut : ~/.dbt/, qui n'existe pas sur la VM.
       # On pointe vers le profil de la CI, commité dans ci/ (sans risque : DuckDB = un fichier, aucun mot de passe).
