@@ -24,18 +24,25 @@ models:
         data_tests:
           - not_null
   - name: stg_stations
-    description:  One row per stations, cleaned from the silver layer.
+    description: >
+      One row per station: the latest version found in the bronze table
+      sncb.bronze.stations (one iRail JSON file per run). row_hash is a
+      fingerprint of the business columns, compared by snp_stations to detect real changes.
     columns:
       - name: station_id
         data_tests:
           - dbt_utils.expression_is_true:
               name: stg_stations_station_id_format
               arguments:
-                expression: "similar to 'BE[.]NMBS[.][0-9]{9}'"
+                expression: "rlike '^BE[.]NMBS[.][0-9]{9}$'"
               config:
                 severity: warn
           - unique
           - not_null
       - name: station_name
+        data_tests:
+          - not_null
+      - name: row_hash
+        description: Hash of station_name, longitude and latitude, used by the snapshot (SCD 2).
         data_tests:
           - not_null

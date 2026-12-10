@@ -16,3 +16,4 @@ sources:
     schema: bronze
     tables:
       - name: liveboard
+      - name: stations
