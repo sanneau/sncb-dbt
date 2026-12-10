@@ -10,3 +10,9 @@ sources:
       - name: departures
         config:
           external_location: "read_parquet('{{ env_var('IRAIL_SILVER_DIR') }}/departures/date=*/departures.parquet', hive_partitioning = true)"
+  - name: bronze
+    description: Bronze table written by Auto Loader (one row per JSON file)
+    database: sncb
+    schema: bronze
+    tables:
+      - name: liveboard
