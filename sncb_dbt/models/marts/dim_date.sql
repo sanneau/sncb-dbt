@@ -3,8 +3,12 @@ with
         select
             explode(
                 sequence(
-                    cast(from_utc_timestamp(min(scheduled_at), 'Europe/Brussels') as date),
-                    cast(from_utc_timestamp(max(scheduled_at), 'Europe/Brussels') as date),
+                    cast(
+                        from_utc_timestamp(min(scheduled_at), 'Europe/Brussels') as date
+                    ),
+                    cast(
+                        from_utc_timestamp(max(scheduled_at), 'Europe/Brussels') as date
+                    ),
                     interval 1 day
                 )
             ) as jour
@@ -14,7 +18,9 @@ select
     cast(date_format(jour, 'yyyyMMdd') as int) as date_key,
     cast(jour as date) as jour,
     extract(dayofweek_iso from jour) as num_jour_semaine,
-    case when extract(dayofweek_iso from jour) in (6, 7) then true else false end as est_weekend,
+    case
+        when extract(dayofweek_iso from jour) in (6, 7) then true else false
+    end as est_weekend,
     case
         when extract(dayofweek_iso from jour) in (6, 7) then 'weekend' else 'week'
     end as est_weekend_libelle,
