@@ -21,9 +21,9 @@ select
     d.collected_at,
     d.collection_date_utc,
     cast(
-        strftime('%Y%m%d', d.scheduled_at at time zone 'Europe/Brussels') as int
+        date_format(from_utc_timestamp(d.scheduled_at, 'Europe/Brussels'), 'yyyyMMdd') as int
     ) as date_key,
-    hour(d.scheduled_at at time zone 'Europe/Brussels') as local_hour,
+    hour(from_utc_timestamp(d.scheduled_at, 'Europe/Brussels')) as local_hour,
     case
         when d.canceled
         then 'Supprimé'

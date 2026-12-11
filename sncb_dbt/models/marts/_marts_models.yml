@@ -82,6 +82,29 @@ models:
   
   
   
+  - name: station_punctuality
+    description: >
+      Punctuality per departure station: one row per station_id, built from fct_departures
+      joined to the current version of dim_stations (for the station name).
+      Definitions shared by all punctuality models: a departure is on time when its delay is 0 seconds;
+      averages and on-time shares exclude canceled departures; cancellations are counted apart.
+    columns:
+      - name: station_id
+        description: iRail id of the departure station (BE.NMBS.00…), the grain of this model.
+        data_tests:
+          - not_null
+          - unique
+      - name: station_name
+        description: Current station name, from dim_stations (is_current).
+      - name: number_of_departures
+        description: Number of departures, canceled ones included.
+      - name: avg_delay_minutes
+        description: Average delay in minutes, canceled departures excluded.
+      - name: on_time_percentage
+        description: Share of non-canceled departures with a delay of 0, in percent.
+      - name: number_of_cancellations
+        description: Number of canceled departures.
+
   - name: train_type_punctuality
     description: >
       Punctuality per train type: one row per train_type (IC, S1, L...), built from fct_departures.
@@ -141,10 +164,23 @@ models:
 
 
   - name: dim_date
-    description: Dimensional table for dates.
+    description: >
+      Calendar dimension: one row per day, in Brussels local time, from the first to the last
+      scheduled departure found in stg_departures (sequence + explode, no gap).
+      Day names and labels are in French. Joined to fct_departures on date_key.
     columns:
       - name: date_key
-        description: Unique identifier for each date.
+        description: The day as an integer yyyymmdd (20261127), the grain and the join key to fct_departures.
         data_tests:
           - not_null
           - unique
+      - name: jour
+        description: The day as a date.
+      - name: num_jour_semaine
+        description: ISO day of the week, from 1 (Monday) to 7 (Sunday).
+      - name: est_weekend
+        description: True on Saturday and Sunday.
+      - name: est_weekend_libelle
+        description: "'weekend' or 'week', the label of est_weekend for reports."
+      - name: jour_semaine
+        description: Day name in French (Lundi … Dimanche).

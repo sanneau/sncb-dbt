@@ -3,7 +3,7 @@
         concat_ws(
             '||',
             {% for c in columns %}
-                upper(trim(cast({{ c }} as varchar)))
+                upper(trim(cast({{ c }} as string)))
                 {% if not loop.last %}, {% endif %}
             {% endfor %}
         )
