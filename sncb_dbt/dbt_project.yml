@@ -29,6 +29,7 @@ models:
   sncb_dbt:
     marts:
       +materialized: table
+      +schema: gold
     staging:
       +materialized: view
     vault:
