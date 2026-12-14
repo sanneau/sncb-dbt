@@ -70,3 +70,25 @@ C was rejected: it hides the problem, and every mart would count these departure
    The DuckDB analyses that read the Parquet files directly are not.
 2. **The deduplication needs all the days.** It is computed on every `dbt build`; with an incremental model
    later, the window must include the previous day.
+
+## 002 — Move the transformations to Azure Databricks (2026-12)
+
+**Status**: Implemented (PRs #16 to #19)
+
+**Context**: The ingestion moved to Azure (Container Apps jobs writing JSON files to ADLS Gen2). The models had to
+run where the data lives, on a schedule, without a laptop.
+
+**Decision**: dbt runs on Azure Databricks (`dbt-databricks`, a serverless SQL warehouse), on Delta tables
+governed by Unity Catalog (catalog `sncb`: `bronze`, `silver`, `gold`). Auto Loader loads the JSON files into the
+bronze tables; a Databricks job chains Auto Loader and `dbt build` every night.
+
+**Reasons**:
+1. **Same lakehouse pattern as with DuckDB** (decision 001): SQL on open files (Delta/Parquet), now in the cloud.
+2. **The data stays in our storage account**: Delta tables in ADLS, governance and access rights in Unity Catalog.
+3. **Scheduling and dependencies included**: a job with two linked tasks, no extra orchestrator to run.
+
+**Accepted drawbacks**:
+1. **Cost**: the SQL warehouse is billed while it is on (auto stop after 5 minutes; the job runs once a day).
+2. **No more free local runs**: every `dbt build` wakes the warehouse. The DuckDB targets in `profiles.yml` no
+   longer work, since the sources are now the bronze tables of Unity Catalog.
+

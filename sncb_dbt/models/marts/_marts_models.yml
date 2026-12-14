@@ -3,13 +3,13 @@ version: 2
 models:
   - name: dim_stations
     description: >
-      Station dimension: one row per station (current version only, no history yet).
-      Built from stg_stations.
+      Station dimension (SCD 2): one row per version of a station, built from the snapshot snp_stations.
+      fct_departures joins the version that was valid at the departure time.
     columns:
       - name: station_key
         description: >
-          Surrogate key: md5 of station_id (dbt_utils.generate_surrogate_key). Stable across rebuilds,
-          so the fact tables can join on it.
+          Surrogate key of a version: md5 of station_id and dbt_valid_from (dbt_utils.generate_surrogate_key).
+          Stable across rebuilds, so the fact tables can join on it.
         data_tests:
           - not_null
           - unique
@@ -23,6 +23,14 @@ models:
         description: Longitude of the station (WGS 84).
       - name: latitude
         description: Latitude of the station (WGS 84).
+      - name: valid_from
+        description: >
+          Start of the version. The first version of a station starts on 1900-01-01, so every departure
+          finds a version.
+      - name: valid_to
+        description: End of the version (excluded); 9999-12-31 for the current version.
+      - name: is_current
+        description: True for the current version of the station.
 
 
 
