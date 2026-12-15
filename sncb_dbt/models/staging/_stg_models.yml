@@ -23,6 +23,10 @@ models:
         description: Scheduled departure time (UTC).
         data_tests:
           - not_null
+      - name: delay_seconds
+        description: Delay in seconds of the departure, compared to the scheduled time.
+        data_tests:
+          - not_null
   - name: stg_stations
     description: >
       One row per station: the latest version found in the bronze table
