@@ -9,4 +9,3 @@ snapshots:
       strategy: check
       check_cols: ['row_hash']
       dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
-      expression: "rlike '^BE[.]NMBS[.][0-9]{9}$'"
