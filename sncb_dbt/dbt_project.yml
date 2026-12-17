@@ -34,4 +34,7 @@ models:
       +materialized: view
     vault:
       +materialized: table
+  elementary:
+    +schema: elementary
+
 

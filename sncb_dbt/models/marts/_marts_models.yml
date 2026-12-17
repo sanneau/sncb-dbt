@@ -45,6 +45,18 @@ models:
               - departure_station_id
               - vehicle_id
               - scheduled_at
+      - elementary.volume_anomalies:
+          arguments:
+            timestamp_column: collected_at
+            backfill_days: 7
+          config:
+            severity: warn
+      - elementary.schema_changes:
+          config:
+            severity: warn
+
+
+
     columns:
       - name: departure_station_key
         description: Key of the departure station, joins to dim_stations.station_key.
