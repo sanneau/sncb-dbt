@@ -39,5 +39,10 @@ select
         then 'Samedi'
         when extract(dayofweek_iso from jour) = 7
         then 'Dimanche'
-    end as jour_semaine
+    end as jour_semaine,
+    cal.nom_ferie is not null as est_ferie,
+    cal.nom_ferie,
+    coalesce(cal.conge_scolaire_fr, false) as est_conge_scolaire_fr,
+    coalesce(cal.conge_scolaire_nl, false) as est_conge_scolaire_nl
 from date_range
+left join {{ ref("belgian_calendar") }} as cal using (jour)

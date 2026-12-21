@@ -204,3 +204,11 @@ models:
         description: "'weekend' or 'week', the label of est_weekend for reports."
       - name: jour_semaine
         description: Day name in French (Lundi … Dimanche).
+      - name: est_ferie
+        description: True on a Belgian public holiday (from the seed belgian_calendar).
+      - name: nom_ferie
+        description: Name of the public holiday in French, null on other days.
+      - name: est_conge_scolaire_fr
+        description: True on a school day off of the French-speaking community (Walcourt, Waremme, part of Brussels).
+      - name: est_conge_scolaire_nl
+        description: True on a school day off of the Flemish community (Gent, Waregem, part of Brussels).
