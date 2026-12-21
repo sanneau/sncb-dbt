@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: belgian_calendar
+    description: >
+      Belgian public holidays and school days off, one row per day that is at least one of them.
+      Written by scripts/belgian_calendar.py from the holidays package (years 2026 to 2028).
+    config:
+      column_types:
+        jour: date
+        nom_ferie: string
+        conge_scolaire_fr: boolean
+        conge_scolaire_nl: boolean
