@@ -4,7 +4,7 @@ seeds:
   - name: belgian_calendar
     description: >
       Belgian public holidays and school days off, one row per day that is at least one of them.
-      Written by scripts/belgian_calendar.py from the holidays package (years 2026 to 2028).
+      Written by scripts/belgian_calendar.py from the holidays package (years 2026 to 2040).
     config:
       column_types:
         jour: date

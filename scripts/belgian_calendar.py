@@ -1,6 +1,6 @@
 """Writes the seed of Belgian public holidays and school days off (holidays package).
 
-Run from the repository root, once a year to add the next school year:
+Run from the repository root (the package computes the holidays from rules):
     uv run --with holidays python scripts/belgian_calendar.py
 """
 
@@ -8,7 +8,7 @@ import csv
 
 import holidays
 
-YEARS = range(2026, 2029)
+YEARS = range(2026, 2041)
 SEED = "sncb_dbt/seeds/belgian_calendar.csv"
 
 public = holidays.BE(years=YEARS, language="fr")
