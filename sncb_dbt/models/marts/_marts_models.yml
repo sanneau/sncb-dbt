@@ -88,6 +88,10 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
+      - name: weather_key
+        description: >
+          Key of the weather at departure (station and hour, UTC), joins to dim_weather.weather_key. The row can
+          be missing in dim_weather until the weekly weather collection.
       - name : tranche_retard
         description: Tranche of the delay in minutes.
         data_tests:
@@ -204,3 +208,47 @@ models:
         description: "'weekend' or 'week', the label of est_weekend for reports."
       - name: jour_semaine
         description: Day name in French (Lundi … Dimanche).
+
+
+
+  - name: dim_weather
+    description: >
+      Weather dimension: one row per departure station and per hour (UTC), built from stg_weather.
+      Describes the conditions of a departure; joined to fct_departures on weather_key.
+    columns:
+      - name: weather_key
+        description: Surrogate key, md5 of station_id and weather_hour (dbt_utils.generate_surrogate_key).
+      - name: station_id
+        description: iRail id of the station (BE.NMBS.00…).
+      - name: weather_hour
+        description: Hour in UTC. Rain, snow and gusts cover the hour before it.
+      - name: temperature_c
+        description: Air temperature in °C.
+      - name: precipitation_mm
+        description: Rain and snow of the previous hour, in mm of water.
+      - name: snowfall_cm
+        description: Snowfall of the previous hour, in cm.
+      - name: wind_gusts_kmh
+        description: Strongest gust of the previous hour, in km/h.
+      - name: precipitation_level
+        description: "'dry' (under 0.1 mm), 'light rain' (0.1 to 1 mm), 'rain' (1 mm or more), 'snow' or 'unknown'."
+      - name: temperature_level
+        description: "'freezing' (below 0 °C), 'above zero' or 'unknown'."
+
+  - name: weather_punctuality
+    description: >
+      Punctuality per weather condition: one row per precipitation_level and temperature_level, built from
+      fct_departures joined to dim_weather. Same definitions as station_punctuality.
+    columns:
+      - name: precipitation_level
+        description: Precipitation level at departure, from dim_weather ('unknown' = no weather collected yet).
+      - name: temperature_level
+        description: Temperature level at departure, from dim_weather ('unknown' = no weather collected yet).
+      - name: number_of_departures
+        description: Number of departures, canceled ones included.
+      - name: avg_delay_minutes
+        description: Average delay in minutes, canceled departures excluded.
+      - name: on_time_percentage
+        description: Share of non-canceled departures with a delay of 0, in percent.
+      - name: number_of_cancellations
+        description: Number of canceled departures.

@@ -50,3 +50,24 @@ models:
         description: Hash of station_name, longitude and latitude, used by the snapshot (SCD 2).
         data_tests:
           - not_null
+  - name: stg_weather
+    description: >
+      Hourly weather of each departure station: one row per station and per hour (UTC), from the latest
+      collection of the bronze table sncb.bronze.weather (Open-Meteo archive).
+    columns:
+      - name: station_id
+        description: Station (iRail id, e.g. BE.NMBS.008813003), added by the weather job.
+      - name: weather_hour
+        description: >
+          Hour in UTC. The temperature is the value at that time; precipitation, snowfall and gusts cover
+          the hour before it (13:00 = from 12:00 to 13:00).
+      - name: temperature_c
+        description: Air temperature 2 m above the ground, in °C.
+      - name: precipitation_mm
+        description: Rain and snow of the previous hour, in mm of water.
+      - name: snowfall_cm
+        description: Snowfall of the previous hour, in cm.
+      - name: wind_gusts_kmh
+        description: Strongest gust of the previous hour, in km/h.
+      - name: fetched_at
+        description: Time of the API call (UTC).

@@ -8,3 +8,4 @@ sources:
     tables:
       - name: liveboard
       - name: stations
+      - name: weather

@@ -26,6 +26,11 @@ select
         ) as int
     ) as date_key,
     hour(from_utc_timestamp(d.scheduled_at, 'Europe/Brussels')) as local_hour,
+    {{
+        dbt_utils.generate_surrogate_key(
+            ['d.departure_station_id', "date_trunc('hour', d.scheduled_at)"]
+        )
+    }} as weather_key,
     case
         when d.canceled
         then 'Supprimé'
