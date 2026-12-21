@@ -21,9 +21,6 @@ jobs:
       # On pointe vers le profil de la CI, commité dans ci/ (sans risque : DuckDB = un fichier, aucun mot de passe).
       # Chemin RELATIF à sncb_dbt/, le dossier où tournent les commandes dbt (voir working-directory plus bas).
       DBT_PROFILES_DIR: ../ci
-      # _sources.yml contient env_var('IRAIL_SILVER_DIR') : si la variable n'existe pas, dbt s'arrête.
-      # parse ne LIT pas les fichiers, il a juste besoin que la variable existe → une valeur factice suffit.
-      IRAIL_SILVER_DIR: /tmp/silver
 
     steps:
       # Copie le dépôt sur la VM (elle démarre vide). Une « action » = une étape toute faite, versionnée (@v4).
