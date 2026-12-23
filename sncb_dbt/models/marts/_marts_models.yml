@@ -88,6 +88,8 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
+      - name: weather_key
+        description: Weather at departure (station and hour, UTC), joins to dim_weather.weather_key.
       - name : tranche_retard
         description: Tranche of the delay in minutes.
         data_tests:
@@ -204,3 +206,17 @@ models:
         description: "'weekend' or 'week', the label of est_weekend for reports."
       - name: jour_semaine
         description: Day name in French (Lundi … Dimanche).
+
+
+
+  - name: dim_weather
+    description: >
+      Weather dimension: one row per departure station and per hour (UTC), from stg_weather.
+      Joined to fct_departures on weather_key.
+    columns:
+      - name: weather_key
+        description: Surrogate key of station_id and weather_hour.
+      - name: precipitation_level
+        description: "'dry' (under 0.1 mm), 'light rain' (0.1 to 1 mm), 'rain' (1 mm or more), 'snow' or 'unknown'."
+      - name: temperature_level
+        description: "'freezing' (below 0 °C), 'above zero' or 'unknown'."

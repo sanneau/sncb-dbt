@@ -50,3 +50,7 @@ models:
         description: Hash of station_name, longitude and latitude, used by the snapshot (SCD 2).
         data_tests:
           - not_null
+  - name: stg_weather
+    description: >
+      One row per station and per hour (UTC), from the latest collection (Open-Meteo). Temperature is the value
+      at that time; rain, snow and gusts cover the hour before it (13:00 = from 12:00 to 13:00).
